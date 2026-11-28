@@ -2,6 +2,7 @@ using System.Text.Json;
 using FCG.Users.Api.Operations;
 using FCG.Users.Api.Documentation;
 using FCG.Users.Api;
+using FCG.Users.Api.Diagnostics;
 using FCG.Users.Api.Errors;
 using FCG.Users.Api.Logging;
 using FCG.Users.Api.Security;
@@ -58,6 +59,7 @@ if (!builder.Environment.IsDevelopment())
     // Framework request logs include raw query strings. Keep bounded application audit events instead.
     builder.Logging.AddFilter("Microsoft.AspNetCore.Hosting.Diagnostics", LogLevel.None);
     builder.Services.AddHostedService<FCG.Users.Api.Diagnostics.RequestTraceLifetime>();
+    if (reconciliation is null) builder.Logging.AddStructuredLogging();
 }
 builder.Services.AddSingleton<TimeProvider>(TimeProvider.System);
 builder.Services.AddSingleton<IClock, SystemClock>();
@@ -116,6 +118,7 @@ if (builder.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
     await using var scope = app.Services.CreateAsyncScope();
     await scope.ServiceProvider.GetRequiredService<UsersDbContext>().Database.MigrateAsync();
 }
+app.UseCorrelationId();
 app.UseApiRequestLogging();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
