@@ -2,6 +2,7 @@ using System.Diagnostics;
 using FCG.Users.Api.Diagnostics;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
+using Xunit;
 
 namespace FCG.Users.Api.Tests.Diagnostics;
 
